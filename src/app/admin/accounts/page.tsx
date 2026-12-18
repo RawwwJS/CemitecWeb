@@ -73,7 +73,7 @@ export default function Page() {
           <img alt="Logo" className="block w-19 rounded-full shadow-[0_0_14px_rgba(15,23,42,0.28)] shadow-cyan-950" src={logo.src} />
           <form action={logoutAction}>
             <button
-              className="cursor-pointer rounded-lg border bg-red-900 border-black px-4 py-2 font-medium text-white transition-colors hover:bg-red-600"
+              className="cursor-pointer rounded-lg border text-white bg-transparent border-red-800 px-4 py-2 font-medium transition-colors hover:bg-red-600"
               type="submit"
             >
               Cerrar sesión

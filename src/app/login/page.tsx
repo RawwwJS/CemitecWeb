@@ -1,8 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import banner from "../../../assets/banner.jpeg";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { WordRotate } from "@/components/ui/word-rotate";
+
+const loginHeadlines = [
+  "Iniciar sesión",
+  "Enciende tu potencial",
+  "Domina la técnica",
+  "Capacítate hoy. Destaca mañana",
+  "Tu futuro técnico se construye hoy",
+];
 
 type LoginResponse = {
   error?: string;
@@ -11,8 +19,34 @@ type LoginResponse = {
 
 export default function Page() {
   const router = useRouter();
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const seekToStart = () => {
+      video.currentTime = Math.min(1, video.duration);
+    };
+    const playFromStart = () => {
+      if (video.currentTime < 0.95) return;
+      void video.play().catch(() => {});
+    };
+
+    video.addEventListener("loadedmetadata", seekToStart);
+    video.addEventListener("seeked", playFromStart);
+
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
+      seekToStart();
+    }
+
+    return () => {
+      video.removeEventListener("loadedmetadata", seekToStart);
+      video.removeEventListener("seeked", playFromStart);
+    };
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,13 +81,23 @@ export default function Page() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10 text-slate-900">
-      <section>
-        <img alt="banner" className="mx-auto mb-8 block h-40 w-105 rounded-xl shadow-[0_0_14px_rgba(15,23,42,0.28)] shadow-cyan-950" src={banner.src} />
-        <p className="font-sans text-sm font-semibold uppercase tracking-wide text-cyan-700">
-          Aula Virtual
-        </p>
-        <h1 className="font-extrabold text-3xl ">Iniciar sesión</h1>
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-10 text-white">
+      <video
+        ref={videoRef}
+        className="absolute inset-0 h-full w-full object-cover"
+        src="/assets/fondo.mp4"
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0 bg-slate-950/55" aria-hidden="true" />
+      <section className="relative z-10 w-full max-w-md border-0 bg-transparent p-8 shadow-none backdrop-blur-0">
+          <WordRotate
+            className="login-headline text-center text-3xl font-bold leading-tight text-cyan-100 drop-shadow-lg shadow-black sm:text-4xl"
+            duration={4700}
+            words={loginHeadlines}
+          />
         <form className="mt-3 space-y-5" onSubmit={handleSubmit}>
           <div className="space-y-2 ">
             <label className="text-sm font-stretch-75%" htmlFor="correo">
@@ -92,7 +136,7 @@ export default function Page() {
           )}
 
           <button
-            className="rounded-lg w-full py-1.5 block cursor-pointer bg-cyan-600 font-medium text-white transition-colors hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg w-full py-1.5 block cursor-pointer bg-cyan-600 font-medium text-gray-100 hover:bg-cyan-800 hover:text-white"
             disabled={isSubmitting}
             type="submit"
           >
@@ -100,7 +144,7 @@ export default function Page() {
           </button>
         </form>
 
-        <p className="text-center mt-6 text-cyan-700 text-xs text-secondary-foreground">
+        <p className="text-center mt-6 text-cyan-100 text-xs">
           ¿Necesitas acceso al campus? Contacta con Cemitec Peru.
         </p>
       </section>

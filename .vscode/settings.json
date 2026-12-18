@@ -1,0 +1,4 @@
+{
+    "discord.enabled": true,
+    "css.customData": ["./.vscode/tailwind.css-data.json"]
+}
