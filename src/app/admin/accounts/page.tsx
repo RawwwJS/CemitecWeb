@@ -10,6 +10,29 @@ type CreateUserResponse = {
   temporaryPassword?: string;
 };
 
+async function copyTextToClipboard(text: string) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const textArea = document.createElement("textarea");
+  textArea.value = text;
+  textArea.setAttribute("readonly", "");
+  textArea.style.position = "fixed";
+  textArea.style.opacity = "0";
+  document.body.appendChild(textArea);
+  textArea.select();
+
+  try {
+    if (!document.execCommand("copy")) {
+      throw new Error("El navegador no permitió copiar el texto.");
+    }
+  } finally {
+    textArea.remove();
+  }
+}
+
 export default function Page() {
   const [error, setError] = useState("");
   const [createdCredentials, setCreatedCredentials] =
@@ -19,6 +42,7 @@ export default function Page() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setError("");
     setCreatedCredentials(null);
     setCopied(false);
@@ -40,7 +64,7 @@ export default function Page() {
       }
 
       setCreatedCredentials(result);
-      event.currentTarget.reset();
+      form.reset();
     } catch {
       setError("No se pudo conectar. Inténtalo de nuevo.");
     } finally {
@@ -51,19 +75,27 @@ export default function Page() {
   async function copyCredentials() {
     if (!createdCredentials?.user || !createdCredentials.temporaryPassword) return;
 
-    await navigator.clipboard.writeText(
-      `Correo: ${createdCredentials.user.correo}\nContraseña: ${createdCredentials.temporaryPassword}`,
-    );
-    setCopied(true);
+    try {
+      await copyTextToClipboard(
+        `Correo: ${createdCredentials.user.correo}\nContraseña: ${createdCredentials.temporaryPassword}`,
+      );
+      setError("");
+      setCopied(true);
+    } catch {
+      setError("No se pudo copiar. Selecciona y copia el texto manualmente.");
+    }
   }
 
   async function copyContrasena() {
     if (!createdCredentials?.user || !createdCredentials.temporaryPassword) return;
 
-    await navigator.clipboard.writeText(
-      `${createdCredentials.temporaryPassword}`,
-    );
-    setCopied(true);
+    try {
+      await copyTextToClipboard(createdCredentials.temporaryPassword);
+      setError("");
+      setCopied(true);
+    } catch {
+      setError("No se pudo copiar. Selecciona y copia el texto manualmente.");
+    }
   }
 
   return (
